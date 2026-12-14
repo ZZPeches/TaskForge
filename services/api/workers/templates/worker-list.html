@@ -1,0 +1,312 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TaskForge | Workers</title>
+
+    <link rel="stylesheet"
+          href="{% static 'css/worker_list.css' %}">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <span>⚙</span> TaskForge
+        </div>
+
+        <nav class="nav">
+            <a href="#">⌂ &nbsp; Dashboard</a>
+            <a href="{% url 'task-list' %}">▤ &nbsp; Tasks</a>
+            <a href="{% url 'worker-list' %}" class="active">
+                ▣ &nbsp; Workers
+            </a>
+            <a href="#">▥ &nbsp; Analytics</a>
+            <a href="#">⚙ &nbsp; Settings</a>
+        </nav>
+
+        <div class="system-status">
+            ● &nbsp; System Online
+            <small>v0.1.0</small>
+        </div>
+
+    </aside>
+
+
+    <!-- Main -->
+    <main class="main">
+
+        <header class="topbar">
+            <div class="avatar">TF</div>
+        </header>
+
+        <section class="content">
+
+            <div class="page-heading">
+                <h1>Workers</h1>
+                <p>Monitor and manage your execution workers</p>
+            </div>
+
+
+            <!-- Statistics -->
+            <section class="metrics">
+
+                <div class="metric total">
+                    <div class="metric-icon">▣</div>
+                    <div>
+                        <div class="metric-label">Total Workers</div>
+                        <div class="metric-value">
+                            {{ total_workers }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric online">
+                    <div class="metric-icon">●</div>
+                    <div>
+                        <div class="metric-label">Online</div>
+                        <div class="metric-value">
+                            {{ online_workers }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric busy">
+                    <div class="metric-icon">⚡</div>
+                    <div>
+                        <div class="metric-label">Busy</div>
+                        <div class="metric-value">
+                            {{ busy_workers }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric offline">
+                    <div class="metric-icon">◌</div>
+                    <div>
+                        <div class="metric-label">Offline</div>
+                        <div class="metric-value">
+                            {{ offline_workers }}
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- Worker list -->
+            <section class="worker-panel">
+
+                <!-- Filters -->
+                <form method="get" class="toolbar">
+
+                    <div class="search">
+                        <input
+                            type="text"
+                            name="q"
+                            placeholder="Search by worker ID or name..."
+                            value="{{ request.GET.q|default:'' }}"
+                        >
+                    </div>
+
+                    <select name="status">
+                        <option value="">All States</option>
+
+                        <option value="ONLINE"
+                            {% if request.GET.status == "ONLINE" %}selected{% endif %}>
+                            Online
+                        </option>
+
+                        <option value="BUSY"
+                            {% if request.GET.status == "BUSY" %}selected{% endif %}>
+                            Busy
+                        </option>
+
+                        <option value="OFFLINE"
+                            {% if request.GET.status == "OFFLINE" %}selected{% endif %}>
+                            Offline
+                        </option>
+                    </select>
+
+                    <select name="language">
+                        <option value="">All Languages</option>
+
+                        {% for language in languages %}
+                            <option value="{{ language }}"
+                                {% if request.GET.language == language %}selected{% endif %}>
+                                {{ language }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <button type="submit">⌕ Filter</button>
+
+                    <a href="{% url 'worker-list' %}"
+                       class="reset-button">
+                        ↻ Reset
+                    </a>
+
+                </form>
+
+
+                <!-- Table -->
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Worker</th>
+                                <th>Language</th>
+                                <th>Capabilities</th>
+                                <th>Status</th>
+                                <th>Active Tasks</th>
+                                <th>Last Heartbeat</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for worker in workers %}
+
+                                <tr>
+
+                                    <td>
+                                        <div class="worker-name">
+                                            <span class="worker-indicator {{ worker.status|lower }}"></span>
+
+                                            <div>
+                                                <strong>{{ worker.name }}</strong>
+                                                <small>{{ worker.id }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        {{ worker.language|default:"—" }}
+                                    </td>
+
+                                    <td>
+                                        <div class="capabilities">
+                                            {% for capability in worker.capabilities %}
+                                                <span class="capability">
+                                                    {{ capability }}
+                                                </span>
+                                            {% empty %}
+                                                <span class="muted">No capabilities</span>
+                                            {% endfor %}
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <span class="status {{ worker.status|lower }}">
+                                            {{ worker.status }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        {{ worker.active_tasks }}
+                                        <span class="muted">
+                                            / {{ worker.max_concurrency }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        {% if worker.last_heartbeat %}
+                                            {{ worker.last_heartbeat|date:"M d, Y · H:i:s" }}
+                                        {% else %}
+                                            <span class="muted">Never</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        <a href="#"
+                                           class="view-button">
+                                            View
+                                        </a>
+                                    </td>
+
+                                </tr>
+
+                            {% empty %}
+
+                                <tr>
+                                    <td colspan="7" class="empty">
+                                        No workers found.
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <!-- Pagination -->
+                <div class="pagination">
+
+                    <span>
+                        Page {{ workers.number }}
+                        of {{ workers.paginator.num_pages }}
+                    </span>
+
+                    <div class="pages">
+
+                        {% if workers.has_previous %}
+                            <a href="?page={{ workers.previous_page_number }}">
+                                Previous
+                            </a>
+                        {% endif %}
+
+                        {% if workers.has_next %}
+                            <a href="?page={{ workers.next_page_number }}">
+                                Next
+                            </a>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- Information -->
+            <section class="info">
+
+                <div class="info-icon">ⓘ</div>
+
+                <div>
+                    <strong>About Workers</strong>
+
+                    <p>
+                        Workers are independent processes that consume
+                        tasks from the broker and execute them using
+                        their available resources.
+                    </p>
+                </div>
+
+            </section>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

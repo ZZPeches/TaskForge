@@ -1,0 +1,239 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TaskForge | Tasks</title>
+
+    <link rel="stylesheet" href="{% static 'css/task_list.css' %}">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <span>⚙</span> TaskForge
+        </div>
+
+        <nav class="nav">
+            <a href="#">⌂ &nbsp; Dashboard</a>
+            <a href="#" class="active">▤ &nbsp; Tasks</a>
+            <a href="#">▣ &nbsp; Workers</a>
+            <a href="#">▥ &nbsp; Analytics</a>
+            <a href="#">⚙ &nbsp; Settings</a>
+        </nav>
+
+        <div class="system-status">
+            ● &nbsp; System Online
+            <small>v0.1.0</small>
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div class="avatar">TF</div>
+        </header>
+
+        <section class="content">
+
+            <div class="page-heading">
+                <div>
+                    <h1>Tasks</h1>
+                    <p>Monitor and manage your tasks</p>
+                </div>
+
+                <a href="{% url 'task-create' %}" class="create-button">
+                    + Create Task
+                </a>
+            </div>
+
+            <!-- Metrics -->
+            <section class="metrics">
+
+                <div class="metric total">
+                    <div class="metric-icon">▤</div>
+                    <div>
+                        <div class="metric-label">Total Tasks</div>
+                        <div class="metric-value">{{ total_tasks }}</div>
+                    </div>
+                </div>
+
+                <div class="metric pending">
+                    <div class="metric-icon">◷</div>
+                    <div>
+                        <div class="metric-label">Pending</div>
+                        <div class="metric-value">{{ pending_tasks }}</div>
+                    </div>
+                </div>
+
+                <div class="metric running">
+                    <div class="metric-icon">▷</div>
+                    <div>
+                        <div class="metric-label">Running</div>
+                        <div class="metric-value">{{ running_tasks }}</div>
+                    </div>
+                </div>
+
+                <div class="metric completed">
+                    <div class="metric-icon">✓</div>
+                    <div>
+                        <div class="metric-label">Completed</div>
+                        <div class="metric-value">{{ completed_tasks }}</div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Task table -->
+            <section class="task-panel">
+
+                <form method="get" class="toolbar">
+
+                    <div class="search">
+                        <input
+                            type="text"
+                            name="q"
+                            placeholder="Search by task ID or name..."
+                            value="{{ request.GET.q|default:'' }}"
+                        >
+                    </div>
+
+                    <select name="status">
+                        <option value="">All States</option>
+
+                        {% for state in statuses %}
+                            <option value="{{ state }}"
+                                {% if request.GET.status == state %}selected{% endif %}>
+                                {{ state|title }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <select name="type">
+                        <option value="">All Types</option>
+
+                        {% for task_type in task_types %}
+                            <option value="{{ task_type }}"
+                                {% if request.GET.type == task_type %}selected{% endif %}>
+                                {{ task_type|title }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <button type="submit">⌕ Filter</button>
+
+                    <a href="{% url 'task-list' %}" class="reset-button">
+                        ↻ Reset
+                    </a>
+
+                </form>
+
+                <div class="table-container">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Task Name</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Created At</th>
+                                <th>Worker</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for task in tasks %}
+                                <tr>
+                                    <td class="task-id">{{ task.id }}</td>
+                                    <td>{{ task.name }}</td>
+                                    <td>{{ task.task_type }}</td>
+
+                                    <td>
+                                        <span class="status {{ task.status|lower }}">
+                                            {{ task.status }}
+                                        </span>
+                                    </td>
+
+                                    <td>{{ task.created_at|date:"M d, Y · H:i" }}</td>
+                                    <td>{{ task.worker|default:"—" }}</td>
+
+                                    <td>
+                                        <a href="#" class="view-button">View</a>
+                                    </td>
+                                </tr>
+
+                            {% empty %}
+                                <tr>
+                                    <td colspan="7" class="empty">
+                                        No tasks found.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+
+                        </tbody>
+                    </table>
+
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination">
+
+                    <span>
+                        Page {{ tasks.number }}
+                        of {{ tasks.paginator.num_pages }}
+                    </span>
+
+                    <div class="pages">
+
+                        {% if tasks.has_previous %}
+                            <a href="?page={{ tasks.previous_page_number }}">
+                                Previous
+                            </a>
+                        {% endif %}
+
+                        {% if tasks.has_next %}
+                            <a href="?page={{ tasks.next_page_number }}">
+                                Next
+                            </a>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section class="info">
+
+                <div class="info-icon">ⓘ</div>
+
+                <div>
+                    <strong>About Tasks</strong>
+                    <p>
+                        Tasks are the units of work that TaskForge
+                        executes across its distributed workers.
+                    </p>
+                </div>
+
+            </section>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

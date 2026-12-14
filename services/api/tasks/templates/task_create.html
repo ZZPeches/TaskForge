@@ -1,0 +1,180 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TaskForge | Create Task</title>
+
+    <link rel="stylesheet" href="{% static 'css/task_create.css' %}">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <span>⚙</span> TaskForge
+        </div>
+
+        <nav class="nav">
+            <a href="#">⌂ &nbsp; Dashboard</a>
+            <a href="{% url 'task-list' %}" class="active">▤ &nbsp; Tasks</a>
+            <a href="#">▣ &nbsp; Workers</a>
+            <a href="#">▥ &nbsp; Analytics</a>
+            <a href="#">⚙ &nbsp; Settings</a>
+        </nav>
+
+        <div class="system-status">
+            ● &nbsp; System Online
+            <small>v0.1.0</small>
+        </div>
+
+    </aside>
+
+    <!-- Main content -->
+    <main class="main">
+
+        <header class="topbar">
+            <div class="avatar">TF</div>
+        </header>
+
+        <section class="content">
+
+            <!-- Heading -->
+            <div class="page-heading">
+
+                <div>
+                    <h1>Create Task</h1>
+                    <p>Configure and submit a new task for execution</p>
+                </div>
+
+            </div>
+
+            <!-- Form panel -->
+            <section class="form-panel">
+
+                <div class="panel-header">
+                    <h2>Task Configuration</h2>
+                    <p>Enter the information required to create your task.</p>
+                </div>
+
+                <form method="post" action="{% url 'task-create' %}">
+
+                    {% csrf_token %}
+
+                    {% if errors %}
+                        <div class="error-message">
+                            {% for error in errors %}
+                                <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <!-- Name -->
+                    <div class="form-group">
+                        <label for="name">Task Name *</label>
+
+                        <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            placeholder="e.g. Process images"
+                            value="{{ form_data.name|default:'' }}"
+                            required
+                        >
+                    </div>
+
+                    <!-- Type -->
+                    <div class="form-group">
+                        <label for="task_type">Task Type *</label>
+
+                        <select id="task_type" name="task_type" required>
+                            <option value="">Select a task type</option>
+
+                            {% for task_type in task_types %}
+                                <option
+                                    value="{{ task_type }}"
+                                    {% if form_data.task_type == task_type %}selected{% endif %}
+                                >
+                                    {{ task_type|title }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="form-group">
+                        <label for="description">Description</label>
+
+                        <textarea
+                            id="description"
+                            name="description"
+                            rows="5"
+                            placeholder="Describe what this task should do..."
+                        >{{ form_data.description|default:'' }}</textarea>
+                    </div>
+
+                    <!-- Priority -->
+                    <div class="form-group">
+                        <label for="priority">Priority</label>
+
+                        <select id="priority" name="priority">
+                            <option value="LOW">Low</option>
+                            <option value="NORMAL" selected>Normal</option>
+                            <option value="HIGH">High</option>
+                        </select>
+                    </div>
+
+                    <!-- Worker -->
+                    <div class="form-group">
+                        <label for="worker">Assign Worker</label>
+
+                        <select id="worker" name="worker_id">
+                            <option value="">Automatic assignment</option>
+
+                            {% for worker in workers %}
+                                <option value="{{ worker.id }}">
+                                    {{ worker.name }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+
+                        <small>
+                            Leave empty to let TaskForge select an available worker.
+                        </small>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="form-actions">
+
+                        <a href="{% url 'task-list' %}" class="cancel-button">
+                            Cancel
+                        </a>
+
+                        <button type="submit" class="submit-button">
+                            + Create Task
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>
