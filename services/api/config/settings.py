@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -43,6 +44,7 @@ INSTALLED_APPS = [
     # TaskForge
     'tasks',
     'workers',
+    'messaging',
 ]
 
 MIDDLEWARE = [
@@ -131,3 +133,8 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+RABBITMQ_URL = os.getenv(
+    "RABBITMQ_URL",
+    "amqp://taskforge:taskforge_dev@localhost:5672/%2F"
+)

@@ -1,0 +1,285 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskForge | Task Detail</title>
+    <link rel="stylesheet" href="{% static 'css/task_detail.css' %}">
+</head>
+<body>
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-icon">T</span>
+            <span>TaskForge</span>
+        </div>
+
+        <div class="nav-section">
+            <span class="nav-label">WORKSPACE</span>
+
+            <a href="#" class="nav-item">
+                <span>▦</span> Dashboard
+            </a>
+            <a href="{% url 'task-list' %}" class="nav-item active">
+                <span>☷</span> Tasks
+            </a>
+            <a href="#" class="nav-item">
+                <span>◈</span> Workers
+            </a>
+            <a href="#" class="nav-item">
+                <span>▥</span> Analytics
+            </a>
+        </div>
+
+        <div class="sidebar-bottom">
+            <a href="#" class="nav-item">
+                <span>⚙</span> Settings
+            </a>
+            <div class="profile">
+                <div class="avatar">TF</div>
+                <div>
+                    <strong>TaskForge Admin</strong>
+                    <small>Administrator</small>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+
+        <header class="topbar">
+            <div class="breadcrumb">
+                <a href="{% url 'task-list' %}">Tasks</a>
+                <span>/</span>
+                <span>Task details</span>
+            </div>
+            <div class="topbar-right">
+                <span class="system-status">
+                    <span class="online-dot"></span>
+                    System operational
+                </span>
+            </div>
+        </header>
+
+        <div class="content">
+
+            <!-- Heading -->
+            <div class="page-heading">
+                <div>
+                    <a href="{% url 'task-list' %}" class="back-link">
+                        ← Back to tasks
+                    </a>
+                    <h1>{{ task.name }}</h1>
+                    <p class="subtitle">
+                        Task ID: #{{ task.id }}
+                    </p>
+                </div>
+
+                <div class="heading-actions">
+                    <button class="btn btn-secondary" type="button">
+                        Retry
+                    </button>
+                    <button class="btn btn-danger" type="button">
+                        Cancel task
+                    </button>
+                </div>
+            </div>
+
+            <!-- Status and metadata -->
+            <section class="overview-grid">
+
+                <div class="detail-card status-card">
+                    <span class="card-label">STATUS</span>
+                    <div class="status-row">
+                        <span class="status {{ task.status|lower }}">
+                            {{ task.status }}
+                        </span>
+                    </div>
+                    <small>Current execution state</small>
+                </div>
+
+                <div class="detail-card">
+                    <span class="card-label">PRIORITY</span>
+                    <h2>{{ task.priority|default:"Normal" }}</h2>
+                    <small>Execution priority</small>
+                </div>
+
+                <div class="detail-card">
+                    <span class="card-label">ACTIVITY TYPE</span>
+                    <h2>{{ task.activity_type|default:"-" }}</h2>
+                    <small>Task category</small>
+                </div>
+
+                <div class="detail-card">
+                    <span class="card-label">WORKER</span>
+                    <h2>
+                        {% if task.worker %}
+                            {{ task.worker }}
+                        {% else %}
+                            Unassigned
+                        {% endif %}
+                    </h2>
+                    <small>Assigned execution worker</small>
+                </div>
+
+            </section>
+
+            <div class="detail-layout">
+
+                <!-- Left column -->
+                <div class="left-column">
+
+                    <section class="panel">
+                        <div class="panel-heading">
+                            <h2>General information</h2>
+                        </div>
+
+                        <div class="panel-body">
+
+                            <div class="info-group">
+                                <label>Task name</label>
+                                <p>{{ task.name }}</p>
+                            </div>
+
+                            <div class="info-group">
+                                <label>Description</label>
+                                <p class="description">
+                                    {{ task.description|default:"No description provided." }}
+                                </p>
+                            </div>
+
+                            <div class="info-grid">
+                                <div class="info-group">
+                                    <label>Created at</label>
+                                    <p>
+                                        {{ task.created_at|date:"M d, Y H:i"|default:"-" }}
+                                    </p>
+                                </div>
+
+                                <div class="info-group">
+                                    <label>Started at</label>
+                                    <p>
+                                        {{ task.started_at|date:"M d, Y H:i"|default:"-" }}
+                                    </p>
+                                </div>
+
+                                <div class="info-group">
+                                    <label>Completed at</label>
+                                    <p>
+                                        {{ task.completed_at|date:"M d, Y H:i"|default:"-" }}
+                                    </p>
+                                </div>
+                            </div>
+
+                        </div>
+                    </section>
+
+                    <!-- Result -->
+                    <section class="panel">
+                        <div class="panel-heading">
+                            <h2>Task result</h2>
+                            <span class="result-indicator">OUTPUT</span>
+                        </div>
+
+                        <div class="panel-body">
+                            <div class="result-container">
+                                {% if task.result %}
+                                    <pre>{{ task.result }}</pre>
+                                {% else %}
+                                    <div class="empty-result">
+                                        <span>⌘</span>
+                                        <p>No output available yet.</p>
+                                        <small>
+                                            The task result will appear here after execution.
+                                        </small>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </section>
+
+                </div>
+
+                <!-- Right column -->
+                <div class="right-column">
+
+                    <!-- Execution information -->
+                    <section class="panel">
+                        <div class="panel-heading">
+                            <h2>Execution</h2>
+                        </div>
+
+                        <div class="panel-body">
+
+                            <div class="execution-item">
+                                <span class="execution-icon">◈</span>
+                                <div>
+                                    <label>Assigned worker</label>
+                                    <strong>
+                                        {% if task.worker %}
+                                            {{ task.worker }}
+                                        {% else %}
+                                            Not assigned
+                                        {% endif %}
+                                    </strong>
+                                </div>
+                            </div>
+
+                            <div class="execution-item">
+                                <span class="execution-icon">◷</span>
+                                <div>
+                                    <label>Execution time</label>
+                                    <strong>
+                                        {{ task.execution_time|default:"Not available" }}
+                                    </strong>
+                                </div>
+                            </div>
+
+                        </div>
+                    </section>
+
+                    <!-- Activity history -->
+                    <section class="panel">
+                        <div class="panel-heading">
+                            <h2>Activity history</h2>
+                        </div>
+
+                        <div class="panel-body">
+                            <div class="timeline">
+
+                                {% for activity in activities %}
+                                    <div class="timeline-item">
+                                        <span class="timeline-dot"></span>
+                                        <div>
+                                            <strong>{{ activity.description }}</strong>
+                                            <small>
+                                                {{ activity.created_at|date:"M d, Y H:i" }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                {% empty %}
+                                    <div class="empty-history">
+                                        <p>No activity recorded yet.</p>
+                                    </div>
+                                {% endfor %}
+
+                            </div>
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+</body>
+</html>
