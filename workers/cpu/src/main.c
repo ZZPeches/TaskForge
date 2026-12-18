@@ -138,7 +138,7 @@ int main() {
         switch (task_type)
         {
         case CALCULO_PI:
-            resultado = calcular_pi(10000000);
+            resultado = calcular_pi(1000000000);
             printf("Resultado de calcular_pi: %f\n", resultado);
             break;
         default:

@@ -17,3 +17,10 @@ def create_task(name, description, activity_type):
     )
 
     return task
+
+def proccess_result(data):
+
+    task = Task.objects.get(id = data['task_id'])
+
+    task.status = data['status']
+    task.save(update_fields = ['status'])
