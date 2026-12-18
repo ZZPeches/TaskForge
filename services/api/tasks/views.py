@@ -23,7 +23,7 @@ def task_detail_view(request, task_id):
 
 @api_view(['POST'])
 def create_task_view(request):
-    name = request.data.get("name")
+    name = request.data.get("title")
     description = request.data.get("description")
     activity_type = request.data.get("activity_type")
 
